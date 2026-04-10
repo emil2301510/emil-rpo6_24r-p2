@@ -3,24 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Sanzhar{% endblock %}</title>
+    <title>{% block title %}Emil Board{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        /* ── PALETTE ──────────────────────────────────────────────────
-           Приятный синий, не корпоративный. Честный дизайн без AI-сахара.
-           #1a6fc4 — основной (насыщенный sky blue)
-           #e8f2fc — фоновый light
-           #0f4f96 — hover/dark
-           #f0f7ff — subtle bg
-        ──────────────────────────────────────────────────────────── */
         :root {
             --blue:      #1a6fc4;
             --blue-dk:   #0f4f96;
             --blue-lt:   #e8f2fc;
             --blue-xlt:  #f0f7ff;
-            --accent:    #f5a623;   /* тёплый янтарь для VIP/звёзд */
+            --accent:    #f5a623;
             --bg:        #f5f7fa;
             --white:     #ffffff;
             --border:    #d0dce8;
@@ -64,6 +57,7 @@
             align-items: center;
             height: 58px;
             gap: 1rem;
+            position: relative;
         }
         .site-logo {
             font-family: var(--font-head);
@@ -78,12 +72,12 @@
             white-space: nowrap;
         }
         .site-logo .dot { color: var(--accent); }
+
         .nav-links {
             display: flex;
             align-items: center;
             gap: .25rem;
             margin-left: auto;
-            flex-wrap: wrap;
         }
         .nav-a {
             color: rgba(255,255,255,.78);
@@ -93,6 +87,7 @@
             padding: .38rem .7rem;
             border-radius: 6px;
             transition: background .18s, color .18s;
+            white-space: nowrap;
         }
         .nav-a:hover { background: rgba(255,255,255,.12); color: #fff; }
         .nav-user {
@@ -106,6 +101,7 @@
             padding: .38rem .7rem;
             border-radius: 6px;
             transition: background .18s;
+            white-space: nowrap;
         }
         .nav-user:hover { background: rgba(255,255,255,.12); color: #fff; }
         .nav-avatar {
@@ -118,6 +114,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
         .btn-exit {
             background: rgba(255,255,255,.1);
@@ -129,6 +126,7 @@
             border-radius: 6px;
             text-decoration: none;
             transition: background .18s;
+            white-space: nowrap;
         }
         .btn-exit:hover { background: rgba(255,255,255,.18); color: #fff; }
         .btn-post-nav {
@@ -144,16 +142,65 @@
         }
         .btn-post-nav:hover { opacity: .9; transform: translateY(-1px); color: var(--text); }
 
-        /* hamburger on mobile */
-        .nav-toggle { display: none; background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+        /* ── HAMBURGER BUTTON ────────────────────────────────────── */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            margin-left: auto;
+            transition: background .18s;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+        }
+        .nav-toggle:hover { background: rgba(255,255,255,.12); }
+        .nav-toggle span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: #fff;
+            border-radius: 2px;
+            transition: transform .25s, opacity .2s, width .2s;
+            transform-origin: center;
+        }
+        .nav-toggle.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .nav-toggle.is-open span:nth-child(2) { opacity: 0; width: 0; }
+        .nav-toggle.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
         @media(max-width:680px){
-            .nav-toggle { display: block; margin-left: auto; }
-            .nav-links { display: none; flex-direction: column; align-items: flex-start;
-                background: var(--blue-dk); width: 100%; padding: .75rem 1.25rem 1rem;
-                position: absolute; top: 58px; left: 0; right: 0;
+            .nav-toggle { display: flex; }
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                background: var(--blue-dk);
+                width: 100%;
+                padding: .6rem 1rem .9rem;
+                position: absolute;
+                top: 58px;
+                left: 0;
+                right: 0;
                 border-top: 1px solid rgba(255,255,255,.1);
+                box-shadow: 0 6px 20px rgba(10,40,80,.3);
+                gap: .2rem;
             }
             .nav-links.open { display: flex; }
+            .nav-a, .nav-user, .btn-exit, .btn-post-nav {
+                padding: .55rem .85rem;
+                width: 100%;
+                border-radius: 7px;
+                text-align: left;
+                font-size: .9rem;
+            }
+            .btn-post-nav { text-align: center; margin-top: .3rem; }
+            .nav-user { justify-content: flex-start; }
         }
 
         /* ── ALERTS ─────────────────────────────────────────────── */
@@ -176,7 +223,7 @@
         .flash-close:hover { opacity: 1; }
 
         /* ── MAIN ───────────────────────────────────────────────── */
-        .page-wrap { max-width: 1200px; margin: 2rem auto 3rem; padding: 0 1.25rem; flex: 1; }
+        .page-wrap { max-width: 1200px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; flex: 1; }
 
         /* ── CARDS ──────────────────────────────────────────────── */
         .card-base {
@@ -187,7 +234,14 @@
         }
 
         /* ── AD CARD GRID ───────────────────────────────────────── */
-        .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 1rem; }
+        .ad-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+        @media(max-width:500px){ .ad-grid { grid-template-columns: repeat(2, 1fr); gap: .65rem; } }
+        @media(max-width:340px){ .ad-grid { grid-template-columns: 1fr; } }
+
         .ad-item {
             background: var(--white);
             border: 1px solid var(--border);
@@ -215,9 +269,9 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 2.2rem; color: var(--border);
         }
-        .ad-body { padding: .85rem; flex: 1; display: flex; flex-direction: column; }
+        .ad-body { padding: .8rem .85rem .65rem; flex: 1; display: flex; flex-direction: column; gap: .3rem; }
         .ad-title-link {
-            font-size: .92rem;
+            font-size: .88rem;
             font-weight: 600;
             color: var(--text);
             text-decoration: none;
@@ -230,13 +284,28 @@
         .ad-title-link:hover { color: var(--blue); }
         .ad-price {
             font-family: var(--font-head);
-            font-size: 1rem;
+            font-size: .92rem;
             font-weight: 700;
             color: var(--blue);
             margin-top: auto;
-            padding-top: .6rem;
+            padding-top: .2rem;
         }
-        .ad-meta { font-size: .77rem; color: var(--muted); margin-top: .25rem; }
+        .ad-meta { font-size: .73rem; color: var(--muted); }
+        .ad-view-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .3rem;
+            background: var(--blue-lt);
+            color: var(--blue);
+            font-size: .8rem;
+            font-weight: 600;
+            padding: .5rem .75rem;
+            text-decoration: none;
+            transition: background .18s, color .18s;
+            border-top: 1px solid var(--border);
+        }
+        .ad-view-btn:hover { background: var(--blue); color: #fff; }
         .vip-pill {
             position: absolute; top: 9px; left: 9px;
             background: var(--accent);
@@ -253,7 +322,7 @@
         .cat-list { list-style: none; padding: 0; }
         .cat-list a {
             display: block;
-            padding: .55rem .85rem;
+            padding: .5rem .85rem;
             border-radius: var(--r);
             color: var(--text);
             text-decoration: none;
@@ -332,7 +401,7 @@
         .stars { color: var(--accent); letter-spacing: .05em; }
 
         /* ── PAGINATION ─────────────────────────────────────────── */
-        .pagination { display: flex; gap: .4rem; justify-content: center; margin-top: 1.5rem; }
+        .pagination { display: flex; gap: .4rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
         .page-btn {
             padding: .45rem .95rem;
             border: 1.5px solid var(--border);
@@ -381,6 +450,7 @@
         /* ── BANNER CAROUSEL ────────────────────────────────────── */
         .banner-wrap { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border); margin-bottom: 1.5rem; }
         .banner-wrap .carousel-item img { height: 210px; object-fit: cover; width: 100%; display: block; }
+        @media(max-width:600px){ .banner-wrap .carousel-item img { height: 140px; } }
 
         /* ── DIVIDER ────────────────────────────────────────────── */
         .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
@@ -394,7 +464,8 @@
         }
         .footer-inner { max-width: 1200px; margin: auto; padding: 0 1.25rem; }
         .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; padding-bottom: 2rem; }
-        @media(max-width:640px){ .footer-grid { grid-template-columns: 1fr; gap: 1.25rem; } }
+        @media(max-width:640px){ .footer-grid { grid-template-columns: 1fr 1fr; gap: 1.25rem; } }
+        @media(max-width:400px){ .footer-grid { grid-template-columns: 1fr; } }
         .footer-logo { font-family: var(--font-head); font-size: .95rem; font-weight: 700; color: #fff; margin-bottom: .6rem; }
         .footer-logo .dot { color: var(--accent); }
         .footer-desc { font-size: .82rem; line-height: 1.65; color: #5d85a8; }
@@ -425,16 +496,18 @@
         /* ── STICKY SIDEBAR CARD ────────────────────────────────── */
         .sticky-side { position: sticky; top: 68px; }
 
+        /* ── RESPONSIVE LAYOUTS ──────────────────────────────────── */
+        @media(max-width:680px){
+            .sticky-side { position: static; }
+            .page-wrap { margin-top: 1rem; }
+        }
+
         /* ── UTIL ───────────────────────────────────────────────── */
         .gap-sm { gap: .5rem; }
         .mt-section { margin-top: 1.5rem; }
         .text-blue { color: var(--blue); }
         .text-muted-kb { color: var(--muted); }
         p { margin: 0; }
-
-        @media(max-width:768px){
-            .page-wrap { margin-top: 1.25rem; }
-        }
     </style>
 </head>
 <body>
@@ -443,11 +516,14 @@
 <nav class="top-bar">
     <div class="inner">
         <a class="site-logo" href="{% url 'ad_list' %}">
-            &#9776; Sanzhar<span class="dot">.</span>Board
+            Emil<span class="dot">.</span>Board
         </a>
-        <button class="nav-toggle" onclick="this.nextElementSibling.classList.toggle('open')" aria-label="Меню">☰</button>
-        <div class="nav-links">
-            <a class="nav-a" href="{% url 'api_ads' %}" target="_blank">API</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Меню" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
             {% if user.is_authenticated %}
                 <a class="nav-user" href="{% url 'profile' %}">
                     <span class="nav-avatar">{{ user.first_name|first|upper|default:user.username|first|upper }}</span>
@@ -486,7 +562,7 @@
     <div class="footer-inner">
         <div class="footer-grid">
             <div>
-                <div class="footer-logo">&#9776; Sanzhar<span class="dot">.</span>Board</div>
+                <div class="footer-logo">Emil<span class="dot">.</span>Board</div>
                 <p class="footer-desc">Казахстанская доска объявлений. Покупайте и продавайте без лишних шагов — быстро и честно.</p>
             </div>
             <div>
@@ -501,18 +577,46 @@
                 {% endif %}
             </div>
             <div>
-                <div class="footer-col-title">Сервис</div>
-                <a href="{% url 'api_ads' %}" target="_blank">REST API</a>
+                <div class="footer-col-title">Информация</div>
                 <a href="/admin/">Панель администратора</a>
             </div>
         </div>
         <div class="footer-bottom">
-            <span>© 2026 Sanzhar — Все права защищены</span>
+            <span>© 2026 Emil Board — Все права защищены</span>
             <span>Django · Python · Made in KZ</span>
         </div>
     </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ── Working Hamburger Menu ──────────────────────────────────
+    const navToggle = document.getElementById('navToggle');
+    const navLinks  = document.getElementById('navLinks');
+
+    navToggle.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('open');
+        navToggle.classList.toggle('is-open', isOpen);
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Close menu when any nav link is tapped
+    navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            navLinks.classList.remove('open');
+            navToggle.classList.remove('is-open');
+            navToggle.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    // Close on resize to desktop
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 680) {
+            navLinks.classList.remove('open');
+            navToggle.classList.remove('is-open');
+            navToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+</script>
 </body>
 </html>

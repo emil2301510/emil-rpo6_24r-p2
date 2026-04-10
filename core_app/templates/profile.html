@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Профиль — Sanzhar{% endblock %}
+{% block title %}Профиль — Emil Board{% endblock %}
 
 {% block content %}
 
@@ -20,7 +20,12 @@
     <a href="{% url 'ad_create' %}" class="btn btn-primary" style="margin-left:auto;">+ Объявление</a>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start;">
+<style>
+.profile-layout{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start;}
+@media(max-width:860px){.profile-layout{grid-template-columns:1fr 280px;}}
+@media(max-width:640px){.profile-layout{grid-template-columns:1fr;}}
+</style>
+<div class="profile-layout">
 
     <!-- Мои объявления -->
     <div>

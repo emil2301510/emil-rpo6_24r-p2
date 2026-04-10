@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Объявления — KaspiBoard{% endblock %}
+{% block title %}Объявления — Emil Board{% endblock %}
 
 {% block content %}
 
@@ -24,24 +24,81 @@
 {% endif %}
 
 <!-- Поиск -->
-<div class="card-base mb-4" style="padding:1rem 1.25rem;border-radius:var(--r-lg);">
-    <form method="get" style="display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;">
+<div class="card-base mb-4" style="padding:1rem 1.25rem;">
+    <form method="get" style="display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;" class="search-form-grid">
         <input type="text" name="q" placeholder="Поиск по объявлениям..." value="{{ request.GET.q }}"
-               style="padding:.6rem .9rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font-body);font-size:.9rem;color:var(--text);background:#fff;outline:none;transition:border-color .18s;"
-               onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'">
+               style="padding:.6rem .9rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font-body);font-size:.9rem;color:var(--text);background:#fff;outline:none;transition:border-color .18s,box-shadow .18s;"
+               onfocus="this.style.borderColor='var(--blue)';this.style.boxShadow='0 0 0 3px rgba(26,111,196,.12)'"
+               onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'">
         <select name="sort" style="padding:.6rem .9rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:#fff;outline:none;cursor:pointer;">
             <option value="">Сначала новые</option>
-            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Сначала дешевле</option>
-            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Сначала дороже</option>
+            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Дешевле</option>
+            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Дороже</option>
         </select>
         <button type="submit" class="btn btn-primary">Найти</button>
     </form>
 </div>
 
-<div style="display:grid;grid-template-columns:200px 1fr;gap:1.5rem;align-items:start;">
+<style>
+@media(max-width:500px){
+    .search-form-grid {
+        grid-template-columns: 1fr 1fr !important;
+    }
+    .search-form-grid input { grid-column: 1 / -1; }
+    .search-form-grid button { grid-column: 1 / -1; }
+}
+/* Sidebar layout */
+.main-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+@media(max-width:860px){
+    .main-layout { grid-template-columns: 170px 1fr; }
+}
+@media(max-width:640px){
+    .main-layout { grid-template-columns: 1fr; }
+    .cats-sidebar { display: none; }
+    .cats-mobile { display: flex !important; }
+}
+.cats-mobile {
+    display: none;
+    overflow-x: auto;
+    gap: .4rem;
+    padding-bottom: .4rem;
+    margin-bottom: 1rem;
+    scrollbar-width: none;
+}
+.cats-mobile::-webkit-scrollbar { display: none; }
+.cat-chip {
+    flex-shrink: 0;
+    padding: .35rem .85rem;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all .15s;
+}
+.cat-chip:hover, .cat-chip.cur { background: var(--blue); border-color: var(--blue); color: #fff; }
+</style>
 
-    <!-- Категории -->
-    <div class="card-base sticky-side" style="padding:.75rem;">
+<!-- Mobile category chips -->
+<div class="cats-mobile">
+    <a href="{% url 'ad_list' %}" class="cat-chip {% if not current_category %}cur{% endif %}">🌍 Все</a>
+    {% for cat in categories %}
+    <a href="{% url 'category_list' cat.slug %}" class="cat-chip {% if current_category == cat.slug %}cur{% endif %}">{{ cat.name }}</a>
+    {% endfor %}
+</div>
+
+<div class="main-layout">
+
+    <!-- Категории (sidebar) -->
+    <div class="cats-sidebar card-base sticky-side" style="padding:.65rem;">
         <div class="cat-heading">Категории</div>
         <ul class="cat-list">
             <li><a href="{% url 'ad_list' %}" class="{% if not current_category %}cur{% endif %}">🌍 Все</a></li>
@@ -59,15 +116,22 @@
                 <div class="ad-item {% if ad.is_top %}vip-item{% endif %}">
                     {% if ad.is_top %}<span class="vip-pill">⭐ VIP</span>{% endif %}
                     {% if ad.image %}
-                        <img src="{{ ad.image.url }}" class="ad-thumb" alt="{{ ad.title }}">
+                        <a href="{% url 'ad_detail' ad.uuid %}" style="display:block;line-height:0;">
+                            <img src="{{ ad.image.url }}" class="ad-thumb" alt="{{ ad.title }}">
+                        </a>
                     {% else %}
-                        <div class="ad-no-photo">📷</div>
+                        <a href="{% url 'ad_detail' ad.uuid %}" style="display:block;line-height:0;">
+                            <div class="ad-no-photo">📷</div>
+                        </a>
                     {% endif %}
                     <div class="ad-body">
                         <a href="{% url 'ad_detail' ad.uuid %}" class="ad-title-link">{{ ad.title }}</a>
                         <div class="ad-price">{% if ad.price == 0 %}Бесплатно{% else %}{{ ad.price }} ₸{% endif %}</div>
-                        <div class="ad-meta">{{ ad.city.name }} · {{ ad.created_at|date:"d M Y" }}</div>
+                        <div class="ad-meta">📍 {{ ad.city.name }} · {{ ad.created_at|date:"d M Y" }}</div>
                     </div>
+                    <a href="{% url 'ad_detail' ad.uuid %}" class="ad-view-btn">
+                        Посмотреть →
+                    </a>
                 </div>
                 {% endfor %}
             </div>
