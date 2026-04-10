@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Профиль — Sanzhar{% endblock %}
+
+{% block content %}
+
+<!-- Шапка -->
+<div class="card-base mb-4" style="padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;">
+    <div class="ava ava-lg">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+    <div>
+        <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:700;">{{ user.first_name }} {{ user.last_name }}</div>
+        <div style="font-size:.825rem;color:var(--muted);">@{{ user.username }} · {{ user.email }}</div>
+        {% if avg_rating %}
+        <div style="display:flex;align-items:center;gap:.4rem;margin-top:.3rem;">
+            <span class="stars" style="font-size:.85rem;">{% for i in "12345" %}{% if forloop.counter <= avg_rating|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}{% endfor %}</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--accent);">{{ avg_rating|floatformat:1 }}</span>
+            <span style="font-size:.78rem;color:var(--muted);">{{ reviews.count }} отзыв(а)</span>
+        </div>
+        {% endif %}
+    </div>
+    <a href="{% url 'ad_create' %}" class="btn btn-primary" style="margin-left:auto;">+ Объявление</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start;">
+
+    <!-- Мои объявления -->
+    <div>
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+            <div class="sec-head" style="margin:0;">Мои объявления</div>
+            <span class="badge badge-blue">{{ my_ads.count }}</span>
+        </div>
+        <div class="card-base" style="overflow:hidden;">
+            {% for ad in my_ads %}
+            <div style="display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;{% if not forloop.last %}border-bottom:1px solid var(--border);{% endif %}">
+                {% if ad.image %}
+                    <img src="{{ ad.image.url }}" style="width:52px;height:52px;border-radius:var(--r);object-fit:cover;flex-shrink:0;">
+                {% else %}
+                    <div style="width:52px;height:52px;border-radius:var(--r);background:var(--blue-xlt);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">📷</div>
+                {% endif %}
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.2rem;">
+                        {% if ad.is_top %}<span class="badge" style="background:var(--accent);color:#1c2b3a;border:none;font-size:.62rem;">VIP</span>{% endif %}
+                        <a href="{% url 'ad_detail' ad.uuid %}" style="font-weight:600;font-size:.9rem;color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;">{{ ad.title }}</a>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+                        <span style="font-weight:700;font-size:.875rem;color:var(--blue);">{{ ad.price }} ₸</span>
+                        {% if ad.is_moderated %}
+                            <span class="badge badge-ok">✓ Активно</span>
+                        {% else %}
+                            <span class="badge badge-wait">⏳ На проверке</span>
+                        {% endif %}
+                        <span style="font-size:.77rem;color:var(--muted);">{{ ad.created_at|date:"d M Y" }}</span>
+                    </div>
+                </div>
+                <a href="{% url 'ad_update' ad.uuid %}" class="btn btn-ghost btn-sm" style="flex-shrink:0;">Изменить</a>
+            </div>
+            {% empty %}
+            <div class="empty-box">
+                <div class="ico">📋</div>
+                <strong>Объявлений нет</strong>
+                <span>Разместите первое — это займёт 2 минуты</span>
+                <div style="margin-top:1rem;">
+                    <a href="{% url 'ad_create' %}" class="btn btn-primary btn-sm">+ Подать объявление</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Правая колонка -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+        <!-- Избранное -->
+        <div>
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+                <div class="sec-head" style="margin:0;">Избранное</div>
+                <span class="badge badge-blue">{{ favorites.count }}</span>
+            </div>
+            <div class="card-base" style="overflow:hidden;">
+                {% for fav in favorites %}
+                <div style="display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;{% if not forloop.last %}border-bottom:1px solid var(--border);{% endif %}">
+                    <div style="flex:1;min-width:0;">
+                        <a href="{% url 'ad_detail' fav.ad.uuid %}" style="font-weight:600;font-size:.875rem;color:var(--text);text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ fav.ad.title }}</a>
+                        <span style="font-size:.82rem;color:var(--blue);font-weight:700;">{{ fav.ad.price }} ₸</span>
+                    </div>
+                    <a href="{% url 'toggle_favorite' fav.ad.uuid %}" class="btn btn-danger-soft btn-sm" title="Убрать">♥</a>
+                </div>
+                {% empty %}
+                <div class="empty-box" style="padding:1.75rem 1rem;">
+                    <div class="ico" style="font-size:1.8rem;">♡</div>
+                    <span>Избранное пусто</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Отзывы -->
+        <div>
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+                <div class="sec-head" style="margin:0;">Отзывы обо мне</div>
+                {% if avg_rating %}
+                <span class="stars" style="font-size:.82rem;">★ {{ avg_rating|floatformat:1 }}</span>
+                {% endif %}
+            </div>
+            <div class="card-base" style="overflow:hidden;">
+                {% for review in reviews %}
+                <div style="padding:.85rem 1rem;{% if not forloop.last %}border-bottom:1px solid var(--border);{% endif %}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem;">
+                        <span style="font-weight:600;font-size:.875rem;">{{ review.reviewer.get_full_name|default:review.reviewer.username }}</span>
+                        <span class="stars" style="font-size:.82rem;">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                    </div>
+                    <p style="font-size:.82rem;color:#4b5563;line-height:1.55;">{{ review.comment }}</p>
+                </div>
+                {% empty %}
+                <div class="empty-box" style="padding:1.75rem 1rem;">
+                    <div class="ico" style="font-size:1.8rem;">⭐</div>
+                    <span>Отзывов ещё нет</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

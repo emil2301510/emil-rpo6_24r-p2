@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Объявления — KaspiBoard{% endblock %}
+
+{% block content %}
+
+{% if banners %}
+<div id="bc" class="banner-wrap carousel slide mb-4" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% for banner in banners %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <a href="{{ banner.link }}" target="_blank" rel="noopener">
+                <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#bc" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#bc" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+{% endif %}
+
+<!-- Поиск -->
+<div class="card-base mb-4" style="padding:1rem 1.25rem;border-radius:var(--r-lg);">
+    <form method="get" style="display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;">
+        <input type="text" name="q" placeholder="Поиск по объявлениям..." value="{{ request.GET.q }}"
+               style="padding:.6rem .9rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font-body);font-size:.9rem;color:var(--text);background:#fff;outline:none;transition:border-color .18s;"
+               onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'">
+        <select name="sort" style="padding:.6rem .9rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:#fff;outline:none;cursor:pointer;">
+            <option value="">Сначала новые</option>
+            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Сначала дешевле</option>
+            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Сначала дороже</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Найти</button>
+    </form>
+</div>
+
+<div style="display:grid;grid-template-columns:200px 1fr;gap:1.5rem;align-items:start;">
+
+    <!-- Категории -->
+    <div class="card-base sticky-side" style="padding:.75rem;">
+        <div class="cat-heading">Категории</div>
+        <ul class="cat-list">
+            <li><a href="{% url 'ad_list' %}" class="{% if not current_category %}cur{% endif %}">🌍 Все</a></li>
+            {% for cat in categories %}
+            <li><a href="{% url 'category_list' cat.slug %}" class="{% if current_category == cat.slug %}cur{% endif %}">{{ cat.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Объявления -->
+    <div>
+        {% if page_obj.object_list %}
+            <div class="ad-grid">
+                {% for ad in page_obj %}
+                <div class="ad-item {% if ad.is_top %}vip-item{% endif %}">
+                    {% if ad.is_top %}<span class="vip-pill">⭐ VIP</span>{% endif %}
+                    {% if ad.image %}
+                        <img src="{{ ad.image.url }}" class="ad-thumb" alt="{{ ad.title }}">
+                    {% else %}
+                        <div class="ad-no-photo">📷</div>
+                    {% endif %}
+                    <div class="ad-body">
+                        <a href="{% url 'ad_detail' ad.uuid %}" class="ad-title-link">{{ ad.title }}</a>
+                        <div class="ad-price">{% if ad.price == 0 %}Бесплатно{% else %}{{ ad.price }} ₸{% endif %}</div>
+                        <div class="ad-meta">{{ ad.city.name }} · {{ ad.created_at|date:"d M Y" }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                <a class="page-btn" href="?page={{ page_obj.previous_page_number }}&{{ query_params }}">← Назад</a>
+                {% endif %}
+                <span class="page-btn active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a class="page-btn" href="?page={{ page_obj.next_page_number }}&{{ query_params }}">Вперёд →</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div class="card-base empty-box">
+                <div class="ico">🔍</div>
+                <strong>Ничего не найдено</strong>
+                <span>Попробуйте другой запрос или выберите другую категорию</span>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

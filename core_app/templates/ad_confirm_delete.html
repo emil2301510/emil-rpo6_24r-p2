@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Удалить объявление — KaspiBoard{% endblock %}
+
+{% block content %}
+<div style="max-width:460px;margin:3rem auto;">
+    <div class="card-base" style="padding:2.5rem;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🗑</div>
+        <h3 style="font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:.65rem;">Удалить объявление?</h3>
+        <p style="color:var(--muted);font-size:.9rem;margin-bottom:.3rem;">Вы удаляете: <strong style="color:var(--text);">«{{ ad.title }}»</strong></p>
+        <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.75rem;">Это действие нельзя отменить.</p>
+        <form method="post" style="display:flex;gap:.75rem;justify-content:center;">
+            {% csrf_token %}
+            <a href="{% url 'ad_detail' ad.uuid %}" class="btn btn-ghost">Отмена</a>
+            <button type="submit" class="btn btn-danger-soft">Да, удалить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

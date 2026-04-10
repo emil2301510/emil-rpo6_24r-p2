@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Редактировать{% else %}Новое объявление{% endif %} — KaspiBoard{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;margin:0 auto 3rem;">
+    <h2 style="font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;">
+        {% if form.instance.pk %}Редактировать объявление{% else %}Новое объявление{% endif %}
+    </h2>
+    <div class="card-base" style="padding:2rem;">
+        <form method="post" enctype="multipart/form-data" novalidate style="display:flex;flex-direction:column;gap:1.1rem;">
+            {% csrf_token %}
+            {% for field in form %}
+            <div>
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            </div>
+            {% endfor %}
+            <hr class="divider">
+            <div style="display:flex;gap:.75rem;justify-content:flex-end;">
+                <a href="{% url 'profile' %}" class="btn btn-ghost">Отмена</a>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

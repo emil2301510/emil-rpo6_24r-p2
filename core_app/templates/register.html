@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — KaspiBoard{% endblock %}
+
+{% block content %}
+<div style="max-width:440px;margin:2rem auto 4rem;">
+    <div style="text-align:center;margin-bottom:1.75rem;">
+        <div style="font-family:var(--font-head);font-size:1.5rem;font-weight:700;color:var(--blue-dk);margin-bottom:.3rem;">Kaspi<span style="color:var(--accent);">.</span>Board</div>
+        <p style="color:var(--muted);font-size:.9rem;">Создайте аккаунт — это бесплатно</p>
+    </div>
+
+    <div class="card-base" style="padding:2rem;">
+        <form method="post" novalidate style="display:flex;flex-direction:column;gap:1rem;">
+            {% csrf_token %}
+            {% for field in form %}
+            <div>
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:.5rem;">Создать аккаунт</button>
+        </form>
+
+        <p style="text-align:center;margin-top:1.25rem;font-size:.875rem;color:var(--muted);">
+            Уже есть аккаунт? <a href="{% url 'login' %}" style="color:var(--blue);font-weight:600;text-decoration:none;">Войти</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
